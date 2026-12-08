@@ -11,7 +11,7 @@ from flask_cors import CORS
 app = Flask(__name__, static_folder="static")
 CORS(app)
 
-TOKEN   = os.environ.get("TELEGRAM_TOKEN", "")
+TOKEN   = os.environ.get("9005988198:AAHxLleSlmEqRyi78vQvHFkerC2B_S9gIEQ", "")
 CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
 
 PENDING = {}
