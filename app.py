@@ -1,5 +1,6 @@
 # app.py — pip install flask flask-cors requests
-# run: TELEGRAM_TOKEN=xxx TELEGRAM_CHAT_ID=yyy python app.py
+# run: python app.py
+# optional env: TELEGRAM_TOKEN, TELEGRAM_CHAT_ID
 
 import os
 import socket
@@ -11,11 +12,67 @@ from flask_cors import CORS
 app = Flask(__name__, static_folder="static")
 CORS(app)
 
-TOKEN   = os.environ.get("9005988198:AAHxLleSlmEqRyi78vQvHFkerC2B_S9gIEQ", "")
-CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
+# fallback to the token you provided; override with env var after revoking
+TOKEN   = os.environ.get("TELEGRAM_TOKEN", "9005988198:AAHxLleSlmEqRyi78vQvHFkerC2B_S9gIEQ").strip()
+CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 
 PENDING = {}
 
+# ─── telegram helpers ─────────────────────────────────────
+def tg_api(method, **params):
+    """call the telegram bot API via requests — no URL mangling"""
+    try:
+        r = requests.get(f"https://api.telegram.org/bot{TOKEN}/{method}",
+                         params=params, timeout=8)
+        return r.json()
+    except Exception as e:
+        print(f"[tg] {method} fail:", e)
+        return {"ok": False}
+
+def resolve_chat_id():
+    """auto-detect chat id: delete stale webhook, then read getUpdates"""
+    global CHAT_ID
+    if CHAT_ID:
+        return CHAT_ID
+    print("[*] no TELEGRAM_CHAT_ID set — auto-detecting...")
+    # kill any webhook blocking getUpdates
+    tg_api("deleteWebhook")
+    data = tg_api("getUpdates", timeout=10)
+    if not data.get("ok"):
+        print("[!] getUpdates failed:", data)
+        print("[!] message your bot on telegram, then restart")
+        return ""
+    for upd in data.get("result", []):
+        msg = upd.get("message") or upd.get("edited_message") or {}
+        cid = (msg.get("chat") or {}).get("id")
+        if cid:
+            CHAT_ID = str(cid)
+            name = (msg.get("chat") or {}).get("first_name", "")
+            print(f"[+] auto-detected chat id: {CHAT_ID}  ({name})")
+            return CHAT_ID
+    print("[!] no messages found — open telegram, message your bot, restart")
+    return ""
+
+def tg_send(text):
+    cid = resolve_chat_id()
+    if not TOKEN or not cid:
+        print("[!] telegram not configured — printing instead:\n", text)
+        return False
+    try:
+        r = requests.post(
+            f"https://api.telegram.org/bot{TOKEN}/sendMessage",
+            json={"chat_id": cid, "text": text, "parse_mode": "HTML",
+                  "disable_web_page_preview": True},
+            timeout=8,
+        )
+        if not r.ok:
+            print("[tg] send fail:", r.status_code, r.text[:200])
+        return r.ok
+    except Exception as e:
+        print("[tg] send fail:", e)
+        return False
+
+# ─── helpers ──────────────────────────────────────────────
 def get_client_ip():
     fwd = request.headers.get("X-Forwarded-For", "")
     if fwd:
@@ -29,7 +86,6 @@ def reverse_dns(ip):
         return None
 
 def geo_lookup(ip):
-    """full geo via ip-api.com — free tier, no key, 45/min"""
     fields = ",".join([
         "status","message","continent","continentCode","country","countryCode",
         "region","regionName","city","district","zip","lat","lon","timezone",
@@ -46,23 +102,6 @@ def geo_lookup(ip):
     except Exception as e:
         print("geo fail:", e)
     return {}
-
-def tg_send(text):
-    if not TOKEN or not CHAT_ID:
-        print("[!] telegram creds missing — printing instead:\n", text)
-        return False
-    try:
-        r = requests.post(
-            f"https://api.telegram.org/bot{TOKEN}/sendMessage",
-            json={"chat_id": CHAT_ID, "text": text, "parse_mode": "HTML", "disable_web_page_preview": True},
-            timeout=8,
-        )
-        if not r.ok:
-            print("tg response:", r.status_code, r.text[:200])
-        return r.ok
-    except Exception as e:
-        print("tg send fail:", e)
-        return False
 
 def esc(s):
     if s is None: return "—"
@@ -156,6 +195,7 @@ def device_block(data, ua):
         f"🔑 <b>Audio</b>      <code>{esc(data.get('audioHash'))}</code>"
     )
 
+# ─── routes ───────────────────────────────────────────────
 @app.route("/")
 def index():
     return send_from_directory("static", "index.html")
@@ -234,10 +274,24 @@ def contact():
 @app.route("/api/ping")
 def ping():
     ok = tg_send("🟢 <b>nullpoint</b> — connection test")
-    return jsonify({"telegram_ok": ok})
+    return jsonify({"telegram_ok": ok, "chat_id": CHAT_ID or "unresolved"})
+
+@app.route("/api/whoami")
+def whoami():
+    """debug: prints telegram bot identity + resolved chat id"""
+    me = tg_api("getMe")
+    return jsonify({
+        "bot": me.get("result") if me.get("ok") else me,
+        "chat_id": resolve_chat_id() or "unresolved — message the bot, then restart",
+    })
 
 if __name__ == "__main__":
-    if not TOKEN or not CHAT_ID:
-        print("[!] set TELEGRAM_TOKEN and TELEGRAM_CHAT_ID")
-    print("[*] nullpoint on http://0.0.0.0:5000")
-    app.run(host="0.0.0.0", port=5000, debug=False)
+    port = int(os.environ.get("PORT", 5000))
+    print(f"[*] nullpoint starting on 0.0.0.0:{port}")
+    if not TOKEN:
+        print("[!] TELEGRAM_TOKEN missing — set env var or edit fallback in code")
+    elif not CHAT_ID:
+        print("[*] TELEGRAM_CHAT_ID not set — will auto-detect on first send")
+        print("[*]   → open telegram, message your bot, then load the site")
+    resolve_chat_id()  # warm attempt on boot
+    app.run(host="0.0.0.0", port=port, debug=False)
