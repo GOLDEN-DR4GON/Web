@@ -1,0 +1,1195 @@
+<!-- static/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>nullpoint — private research collective</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400&display=swap');
+
+  :root {
+    --bg: #08070a;
+    --bg2: #0e0d12;
+    --panel: #121118;
+    --panel-hi: #17151d;
+    --border: rgba(200,180,160,0.07);
+    --border-hi: rgba(200,180,160,0.16);
+    --text: #ede8e0;
+    --muted: #918a7e;
+    --dim: #5c574f;
+    --gold: #c9a961;
+    --gold-hi: #e6c88a;
+    --gold-deep: #a8884a;
+    --crimson-hi: #b83245;
+    --serif: 'Cormorant Garamond', Georgia, serif;
+    --sans: 'Inter', -apple-system, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: var(--sans); font-weight: 300;
+    min-height: 100vh; overflow-x: hidden;
+    -webkit-font-smoothing: antialiased; line-height: 1.6;
+  }
+  body::before {
+    content: ''; position: fixed; inset: 0; z-index: 1;
+    pointer-events: none; opacity: 0.022;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  body::after {
+    content: ''; position: fixed; z-index: 0;
+    width: 1100px; height: 1100px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(139,30,45,0.09) 0%, transparent 55%);
+    top: -35%; right: -25%; pointer-events: none; filter: blur(70px);
+  }
+
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 20px 56px;
+    display: flex; justify-content: space-between; align-items: center;
+    backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
+    background: linear-gradient(to bottom, rgba(8,7,10,0.92), rgba(8,7,10,0.35));
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.4s ease, padding 0.4s ease;
+  }
+  nav.scrolled { border-bottom-color: var(--border); padding: 16px 56px; }
+
+  .logo {
+    display: flex; align-items: center; gap: 12px;
+    font-family: var(--serif); font-size: 23px; font-weight: 500;
+  }
+  .logo-mark {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 1px solid var(--gold);
+    position: relative; flex-shrink: 0;
+    background: radial-gradient(circle at 30% 30%, rgba(201,169,97,0.3), transparent 60%);
+  }
+  .logo-mark::after {
+    content: ''; position: absolute; inset: 5px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold-hi), var(--gold-deep));
+    box-shadow: 0 0 12px rgba(201,169,97,0.4);
+  }
+  .logo em { font-style: italic; color: var(--gold); }
+
+  .nav-links { display: flex; gap: 36px; list-style: none; align-items: center; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none;
+    font-family: var(--sans); font-size: 12px; font-weight: 400;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-cta {
+    padding: 11px 24px;
+    border: 1px solid var(--border-hi);
+    border-radius: 2px;
+    color: var(--text) !important;
+    transition: all 0.3s ease;
+  }
+  .nav-cta:hover {
+    border-color: var(--gold);
+    background: rgba(201,169,97,0.06);
+    color: var(--gold) !important;
+  }
+
+  .hero {
+    position: relative; z-index: 2; min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 150px 56px 110px;
+    max-width: 1280px; margin: 0 auto;
+  }
+  .eyebrow {
+    font-family: var(--mono); font-size: 11px;
+    letter-spacing: 0.35em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 44px;
+    display: flex; align-items: center; gap: 16px;
+    animation: fadeUp 1.2s cubic-bezier(0.16,1,0.3,1) 0.1s both;
+  }
+  .eyebrow::before {
+    content: ''; height: 1px; width: 40px;
+    background: linear-gradient(to right, transparent, var(--gold));
+    opacity: 0.7;
+  }
+  .hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(54px, 9.5vw, 116px);
+    font-weight: 400; line-height: 0.96;
+    letter-spacing: -0.018em; margin-bottom: 40px;
+    max-width: 1000px;
+    animation: fadeUp 1.2s cubic-bezier(0.16,1,0.3,1) 0.25s both;
+  }
+  .hero h1 em {
+    font-style: italic;
+    background: linear-gradient(135deg, var(--gold-hi), var(--gold-deep));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-lede {
+    font-size: 17px; color: var(--muted);
+    max-width: 580px; line-height: 1.8;
+    margin-bottom: 52px;
+    animation: fadeUp 1.2s cubic-bezier(0.16,1,0.3,1) 0.4s both;
+  }
+  .hero-lede strong { color: var(--text); font-weight: 400; }
+  .hero-actions {
+    display: flex; gap: 18px; align-items: center;
+    margin-bottom: 76px;
+    animation: fadeUp 1.2s cubic-bezier(0.16,1,0.3,1) 0.55s both;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 16px 36px;
+    font-family: var(--sans); font-size: 12px; font-weight: 500;
+    letter-spacing: 0.16em; text-transform: uppercase;
+    text-decoration: none; cursor: pointer; border: none;
+    transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+    border-radius: 2px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold-hi), var(--gold));
+    color: #0a090c;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.2) inset, 0 8px 24px rgba(201,169,97,0.15);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.25) inset, 0 16px 44px rgba(201,169,97,0.3);
+  }
+  .btn-ghost {
+    background: transparent; color: var(--text);
+    border: 1px solid var(--border-hi);
+  }
+  .btn-ghost:hover {
+    border-color: var(--gold); color: var(--gold);
+    background: rgba(201,169,97,0.04);
+  }
+  .btn-arrow {
+    display: inline-block;
+    transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+  }
+  .btn:hover .btn-arrow { transform: translateX(5px); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .member-strip {
+    display: flex; gap: 56px; align-items: center;
+    flex-wrap: wrap;
+    padding-top: 44px;
+    border-top: 1px solid var(--border);
+    animation: fadeUp 1.2s cubic-bezier(0.16,1,0.3,1) 0.7s both;
+  }
+  .member-block { display: flex; flex-direction: column; gap: 8px; }
+  .member-value {
+    font-family: var(--serif);
+    font-size: 48px; font-weight: 500;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--gold-hi), var(--gold-deep));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-variant-numeric: tabular-nums;
+  }
+  .member-value em {
+    font-style: italic; font-size: 26px;
+    color: var(--gold); margin-left: 2px;
+    -webkit-text-fill-color: var(--gold);
+  }
+  .member-label {
+    font-family: var(--mono); font-size: 10px;
+    letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--dim);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .live-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #4ade80; opacity: 0.85;
+    box-shadow: 0 0 10px #4ade80;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  .member-divider {
+    width: 1px; height: 48px;
+    background: var(--border); flex-shrink: 0;
+  }
+
+  .trust-strip {
+    position: relative; z-index: 2;
+    padding: 30px 56px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: rgba(18,17,24,0.5);
+    display: flex; justify-content: center; align-items: center;
+    gap: 68px; flex-wrap: wrap;
+  }
+  .trust-item {
+    display: flex; align-items: center; gap: 12px;
+    font-family: var(--mono); font-size: 11px;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .trust-dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--gold); opacity: 0.6;
+  }
+
+  section {
+    position: relative; z-index: 2;
+    padding: 130px 56px;
+    max-width: 1280px; margin: 0 auto;
+  }
+  .section-head {
+    display: grid; grid-template-columns: 1.1fr 1fr;
+    gap: 96px; margin-bottom: 80px; align-items: end;
+  }
+  .section-eyebrow {
+    font-family: var(--mono); font-size: 11px;
+    letter-spacing: 0.32em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 22px;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .section-eyebrow::before {
+    content: ''; width: 24px; height: 1px;
+    background: var(--gold); opacity: 0.6;
+  }
+  .section-title {
+    font-family: var(--serif);
+    font-size: clamp(36px, 4.8vw, 58px);
+    font-weight: 400; line-height: 1.02;
+    letter-spacing: -0.012em;
+  }
+  .section-title em { font-style: italic; color: var(--gold); }
+  .section-desc {
+    color: var(--muted); font-size: 15px;
+    line-height: 1.8; max-width: 460px;
+    padding-bottom: 10px;
+  }
+
+  .offering-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 4px; overflow: hidden;
+  }
+  .offering {
+    background: var(--panel); padding: 48px 38px;
+    transition: background 0.4s ease;
+    position: relative;
+  }
+  .offering:hover { background: var(--panel-hi); }
+  .offering-num {
+    font-family: var(--mono); font-size: 11px;
+    color: var(--gold); opacity: 0.7;
+    letter-spacing: 0.22em; margin-bottom: 30px;
+    display: block;
+  }
+  .offering h3 {
+    font-family: var(--serif);
+    font-size: 27px; font-weight: 500;
+    line-height: 1.15; margin-bottom: 18px;
+  }
+  .offering p { color: var(--muted); font-size: 14px; line-height: 1.75; }
+  .offering::after {
+    content: ''; position: absolute;
+    bottom: 0; left: 38px; right: 38px; height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold), transparent);
+    transform: scaleX(0);
+    transition: transform 0.55s cubic-bezier(0.16,1,0.3,1);
+    opacity: 0.6;
+  }
+  .offering:hover::after { transform: scaleX(1); }
+
+  .perks-section {
+    padding: 0 56px 130px;
+    max-width: 1280px; margin: 0 auto;
+    position: relative; z-index: 2;
+  }
+  .perks-card {
+    background: linear-gradient(135deg, rgba(201,169,97,0.06), rgba(139,30,45,0.04));
+    border: 1px solid var(--border-hi);
+    border-radius: 4px;
+    padding: 64px 56px;
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 72px; align-items: center;
+    position: relative; overflow: hidden;
+  }
+  .perks-card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold-hi), transparent);
+    opacity: 0.5;
+  }
+  .perks-cert {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 24px;
+  }
+  .cert-visual {
+    width: 100%;
+    aspect-ratio: 1.4 / 1;
+    border: 1px solid var(--border-hi);
+    background: radial-gradient(circle at 50% 40%, rgba(201,169,97,0.08), transparent 70%);
+    border-radius: 4px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 12px;
+    padding: 24px;
+    position: relative;
+  }
+  .cert-visual::before {
+    content: ''; position: absolute;
+    inset: 12px;
+    border: 1px solid rgba(201,169,97,0.25);
+    border-radius: 2px;
+  }
+  .cert-seal {
+    width: 60px; height: 60px; border-radius: 50%;
+    border: 1px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle, rgba(201,169,97,0.15), transparent 70%);
+    position: relative;
+  }
+  .cert-seal::after {
+    content: '✦';
+    color: var(--gold);
+    font-size: 24px;
+    text-shadow: 0 0 12px rgba(201,169,97,0.6);
+  }
+  .cert-visual-text {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-align: center;
+  }
+  .cert-visual-sub {
+    font-family: var(--serif);
+    font-size: 18px; font-style: italic;
+    color: var(--text);
+  }
+  .perks-text .section-eyebrow { margin-bottom: 20px; }
+  .perks-text h2 {
+    font-family: var(--serif);
+    font-size: clamp(32px, 4vw, 48px);
+    font-weight: 400; line-height: 1.05;
+    letter-spacing: -0.012em;
+    margin-bottom: 28px;
+  }
+  .perks-text h2 em { font-style: italic; color: var(--gold); }
+  .perks-text p {
+    color: var(--muted); font-size: 15px;
+    line-height: 1.85; margin-bottom: 32px;
+  }
+  .perks-list {
+    list-style: none;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .perks-list li {
+    display: flex; align-items: flex-start; gap: 14px;
+    color: var(--text); font-size: 14px;
+    line-height: 1.55;
+  }
+  .perks-list li::before {
+    content: '✦';
+    color: var(--gold); flex-shrink: 0;
+    margin-top: 2px; font-size: 12px;
+  }
+
+  .manifesto {
+    position: relative; z-index: 2;
+    padding: 150px 56px;
+    max-width: 960px; margin: 0 auto;
+    text-align: center;
+  }
+  .manifesto-mark {
+    font-family: var(--serif);
+    font-size: 110px; line-height: 0.5;
+    background: linear-gradient(135deg, var(--gold-hi), var(--gold-deep));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text; opacity: 0.7;
+    margin-bottom: 16px; display: block;
+  }
+  .manifesto blockquote {
+    font-family: var(--serif);
+    font-size: clamp(28px, 3.8vw, 44px);
+    font-weight: 400; line-height: 1.35;
+    letter-spacing: -0.01em; font-style: italic;
+    color: var(--text); margin-bottom: 36px;
+  }
+  .manifesto blockquote em { font-style: normal; color: var(--gold); }
+  .manifesto cite {
+    font-family: var(--mono);
+    font-size: 11px; letter-spacing: 0.32em;
+    text-transform: uppercase; color: var(--dim);
+    font-style: normal;
+  }
+
+  .apply-section {
+    position: relative; z-index: 2;
+    padding: 110px 56px 150px;
+    max-width: 1280px; margin: 0 auto;
+  }
+  .apply-grid {
+    display: grid; grid-template-columns: 1fr 1.15fr;
+    gap: 110px; align-items: start;
+  }
+  .apply-info .section-eyebrow { margin-bottom: 26px; }
+  .apply-info h2 {
+    font-family: var(--serif);
+    font-size: clamp(38px, 4.6vw, 56px);
+    font-weight: 400; line-height: 1.02;
+    letter-spacing: -0.012em;
+    margin-bottom: 30px;
+  }
+  .apply-info h2 em { font-style: italic; color: var(--gold); }
+  .apply-info p {
+    color: var(--muted); font-size: 15px;
+    line-height: 1.85; margin-bottom: 44px;
+    max-width: 440px;
+  }
+  .apply-meta {
+    border-top: 1px solid var(--border);
+    padding-top: 36px;
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  .apply-meta-row {
+    display: flex; justify-content: space-between;
+    font-family: var(--mono); font-size: 11px;
+    letter-spacing: 0.14em; text-transform: uppercase;
+  }
+  .apply-meta-row .k { color: var(--dim); }
+  .apply-meta-row .v { color: var(--text); }
+  .apply-meta-row .v.hi { color: var(--gold); font-weight: 400; }
+
+  .apply-form {
+    background: linear-gradient(180deg, var(--panel-hi), var(--panel));
+    border: 1px solid var(--border-hi);
+    padding: 52px 48px;
+    position: relative;
+    border-radius: 4px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.4), 0 1px 0 rgba(255,255,255,0.02) inset;
+  }
+  .apply-form::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold-hi), transparent);
+    opacity: 0.6;
+  }
+  .form-label {
+    font-family: var(--mono);
+    font-size: 10px; letter-spacing: 0.32em;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 36px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .form-label::before {
+    content: ''; width: 18px; height: 1px;
+    background: var(--gold); opacity: 0.7;
+  }
+  form { display: flex; flex-direction: column; gap: 24px; }
+  .field { display: flex; flex-direction: column; gap: 10px; }
+  .field label {
+    font-family: var(--mono);
+    font-size: 10px; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .field input, .field textarea, .field select {
+    background: transparent; border: none;
+    border-bottom: 1px solid var(--border-hi);
+    padding: 12px 2px; color: var(--text);
+    font-family: var(--sans); font-size: 15px; font-weight: 300;
+    outline: none; transition: border-color 0.3s;
+    border-radius: 0; -webkit-appearance: none; appearance: none;
+  }
+  .field input:focus, .field textarea:focus, .field select:focus {
+    border-bottom-color: var(--gold);
+  }
+  .field input::placeholder, .field textarea::placeholder {
+    color: var(--dim); font-style: italic;
+  }
+  .field textarea { resize: vertical; min-height: 96px; line-height: 1.65; }
+  .field select { cursor: pointer; color: var(--muted); }
+  .field select option { background: var(--bg2); color: var(--text); }
+  .field-row {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .btn-submit {
+    background: linear-gradient(135deg, var(--gold-hi), var(--gold));
+    color: #0a090c;
+    padding: 17px 34px;
+    font-family: var(--sans);
+    font-size: 12px; font-weight: 500;
+    letter-spacing: 0.16em; text-transform: uppercase;
+    border: none; border-radius: 2px; cursor: pointer;
+    margin-top: 10px;
+    transition: all 0.4s cubic-bezier(0.16,1,0.3,1);
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 12px; align-self: flex-start;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.2) inset, 0 8px 24px rgba(201,169,97,0.15);
+  }
+  .btn-submit:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 1px 0 rgba(255,255,255,0.25) inset, 0 16px 44px rgba(201,169,97,0.3);
+  }
+  .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .form-status {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--gold);
+    min-height: 18px;
+    text-transform: uppercase;
+  }
+  .form-status.err { color: var(--crimson-hi); }
+
+  footer {
+    position: relative; z-index: 2;
+    padding: 60px 56px 44px;
+    border-top: 1px solid var(--border);
+    background: rgba(14,13,18,0.7);
+  }
+  .footer-inner {
+    max-width: 1280px; margin: 0 auto;
+    display: flex; justify-content: space-between;
+    align-items: center; flex-wrap: wrap; gap: 28px;
+  }
+  .footer-brand {
+    display: flex; align-items: center; gap: 12px;
+    font-family: var(--serif); font-size: 21px;
+    font-weight: 500;
+  }
+  .footer-brand em { color: var(--gold); font-style: italic; }
+  .footer-mark {
+    width: 16px; height: 16px; border-radius: 50%;
+    border: 1px solid var(--gold); position: relative;
+  }
+  .footer-mark::after {
+    content: ''; position: absolute;
+    inset: 3px; border-radius: 50%;
+    background: var(--gold);
+  }
+  .footer-meta {
+    display: flex; gap: 36px; align-items: center;
+    font-family: var(--mono); font-size: 10px;
+    letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--dim);
+  }
+  .footer-meta a {
+    color: var(--dim); text-decoration: none;
+    transition: color 0.3s;
+  }
+  .footer-meta a:hover { color: var(--gold); }
+
+  .reveal {
+    opacity: 0; transform: translateY(24px);
+    transition: opacity 0.9s cubic-bezier(0.16,1,0.3,1), transform 0.9s cubic-bezier(0.16,1,0.3,1);
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 960px) {
+    .section-head { grid-template-columns: 1fr; gap: 24px; }
+    .offering-grid { grid-template-columns: 1fr; }
+    .perks-card { grid-template-columns: 1fr; gap: 40px; padding: 44px 32px; }
+    .apply-grid { grid-template-columns: 1fr; gap: 56px; }
+    .apply-form { padding: 36px 28px; }
+    .field-row { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    nav { padding: 18px 22px; }
+    nav.scrolled { padding: 14px 22px; }
+    .nav-links { gap: 18px; }
+    .nav-links a:not(.nav-cta) { display: none; }
+    .hero { padding: 120px 22px 80px; }
+    section { padding: 90px 22px; }
+    .perks-section { padding: 0 22px 90px; }
+    .manifesto { padding: 110px 22px; }
+    .apply-section { padding: 90px 22px 110px; }
+    .hero-actions { flex-direction: column; align-items: stretch; }
+    .btn { justify-content: center; }
+    .member-strip { gap: 28px; }
+    .member-divider { display: none; }
+    .trust-strip { padding: 24px 22px; gap: 28px; }
+    footer { padding: 40px 22px 32px; }
+    .footer-inner { justify-content: center; text-align: center; }
+    .footer-meta { gap: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="logo">
+    <span class="logo-mark"></span>
+    null<em>point</em>
+  </div>
+  <ul class="nav-links">
+    <li><a href="#offerings">Offering</a></li>
+    <li><a href="#perks">Certificate</a></li>
+    <li><a href="#manifesto">Doctrine</a></li>
+    <li><a href="#apply" class="nav-cta">Apply</a></li>
+  </ul>
+</nav>
+
+<div class="hero">
+  <div class="eyebrow">Private Research Collective · Est. 2024</div>
+  <h1>
+    Tools that<br>
+    don't exist<br>
+    <em>on the open market.</em>
+  </h1>
+  <p class="hero-lede">
+    nullpoint is a closed collective of <strong>cybersecurity researchers, reverse engineers, and exploitation specialists</strong>. Members receive private tooling, an official research certificate, and a quiet room to work. No public sign-up. No cost. Invitation only.
+  </p>
+  <div class="hero-actions">
+    <a href="#apply" class="btn btn-primary">
+      Request Membership <span class="btn-arrow">→</span>
+    </a>
+    <a href="#offerings" class="btn btn-ghost">What you get</a>
+  </div>
+
+  <div class="member-strip">
+    <div class="member-block">
+      <div class="member-value" id="memberCount">4,287</div>
+      <div class="member-label"><span class="live-dot"></span> Members worldwide</div>
+    </div>
+    <div class="member-divider"></div>
+    <div class="member-block">
+      <div class="member-value" id="toolCount">312</div>
+      <div class="member-label">Private tools</div>
+    </div>
+    <div class="member-divider"></div>
+    <div class="member-block">
+      <div class="member-value">17<em>+</em></div>
+      <div class="member-label">Countries</div>
+    </div>
+    <div class="member-divider"></div>
+    <div class="member-block">
+      <div class="member-value">100<em>%</em></div>
+      <div class="member-label">Free · always</div>
+    </div>
+  </div>
+</div>
+
+<div class="trust-strip">
+  <div class="trust-item"><span class="trust-dot"></span> No public access</div>
+  <div class="trust-item"><span class="trust-dot"></span> Zero cost · zero ads</div>
+  <div class="trust-item"><span class="trust-dot"></span> Vetted membership</div>
+  <div class="trust-item"><span class="trust-dot"></span> Official certificate</div>
+</div>
+
+<section id="offerings">
+  <div class="section-head">
+    <div class="reveal">
+      <div class="section-eyebrow">What we build</div>
+      <h2 class="section-title">
+        A private arsenal<br>
+        for <em>serious</em> work.
+      </h2>
+    </div>
+    <p class="section-desc reveal">
+      Every tool inside nullpoint is built in-house, tested in the field, and never released publicly. Members get full source, private updates, and direct access to the authors.
+    </p>
+  </div>
+
+  <div class="offering-grid reveal">
+    <div class="offering">
+      <span class="offering-num">01 / Recon</span>
+      <h3>Passive Intelligence Suite</h3>
+      <p>Domain surface mapping, DNS forensics, certificate transparency correlation, and social-graph OSINT — one dashboard, zero attribution leaks.</p>
+    </div>
+    <div class="offering">
+      <span class="offering-num">02 / Exploit</span>
+      <h3>Payload Development Kit</h3>
+      <p>Curated PoC library with writeups. Memory corruption, deserialization chains, auth bypass patterns — versioned, tested, and documented.</p>
+    </div>
+    <div class="offering">
+      <span class="offering-num">03 / C2</span>
+      <h3>Covert Channel Research</h3>
+      <p>Protocol studies on DNS tunneling, HTTPS beacons, and domain fronting. Real-world reliability data from live field operations.</p>
+    </div>
+    <div class="offering">
+      <span class="offering-num">04 / Defense</span>
+      <h3>Detection Engineering Lab</h3>
+      <p>Adversary emulation kits with matching blue-team telemetry. Build detections against the same tools before they land in the wild.</p>
+    </div>
+    <div class="offering">
+      <span class="offering-num">05 / Mobile</span>
+      <h3>iOS & Android Internals</h3>
+      <p>Runtime hooking templates, class-dump tooling, Frida scripts, and integrity-bypass notes for current OS versions.</p>
+    </div>
+    <div class="offering">
+      <span class="offering-num">06 / Low-level</span>
+      <h3>Kernel & Driver Notes</h3>
+      <p>Windows driver samples, Linux LKM templates, syscall-hooking references, and mitigation-bypass research — clean and documented.</p>
+    </div>
+  </div>
+</section>
+
+<div class="perks-section" id="perks">
+  <div class="perks-card reveal">
+    <div class="perks-cert">
+      <div class="cert-visual">
+        <div class="cert-seal"></div>
+        <div class="cert-visual-text">Certificate of Membership</div>
+        <div class="cert-visual-sub">nullpoint research collective</div>
+      </div>
+      <div class="cert-visual-text" style="color: var(--dim); letter-spacing: 0.2em;">Issued upon acceptance · signed · verifiable</div>
+    </div>
+    <div class="perks-text">
+      <div class="section-eyebrow">Membership Benefits</div>
+      <h2>More than access — <em>recognition.</em></h2>
+      <p>Every accepted member receives an official nullpoint research certificate, verifiable and signed, confirming their place in the collective. It's free, permanent, and yours alone.</p>
+      <ul class="perks-list">
+        <li>Official signed research certificate (PDF + verifiable link)</li>
+        <li>Private tool repository with full source access</li>
+        <li>Invitation to the members-only research channel</li>
+        <li>Early access to new tools and unpublished research</li>
+        <li>Direct contact with the authors and other members</li>
+        <li>No fees — membership is granted, never sold</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="manifesto" id="manifesto">
+  <span class="manifesto-mark reveal">"</span>
+  <blockquote class="reveal">
+    We don't publish. We don't promote. We don't sell.
+    <br><br>
+    We <em>build</em> the things that shouldn't exist, and we hand them to the people who need them — quietly.
+  </blockquote>
+  <cite class="reveal">— nullpoint doctrine, article I</cite>
+</div>
+
+<section class="apply-section" id="apply">
+  <div class="apply-grid">
+    <div class="apply-info">
+      <div class="section-eyebrow reveal">Application</div>
+      <h2 class="reveal">Join the<br><em>collective.</em></h2>
+      <p class="reveal">
+        Access is granted manually. Tell us who you are and what you work on. If you're building something serious, we'll reach back. If not, we won't. Simple as that.
+      </p>
+
+      <div class="apply-meta reveal">
+        <div class="apply-meta-row">
+          <span class="k">cost</span>
+          <span class="v hi">Free</span>
+        </div>
+        <div class="apply-meta-row">
+          <span class="k">response time</span>
+          <span class="v">24 – 72 hours</span>
+        </div>
+        <div class="apply-meta-row">
+          <span class="k">certificate</span>
+          <span class="v hi">Included</span>
+        </div>
+        <div class="apply-meta-row">
+          <span class="k">access</span>
+          <span class="v">Invitation only</span>
+        </div>
+        <div class="apply-meta-row">
+          <span class="k">review</span>
+          <span class="v">Manual · single reviewer</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="apply-form reveal">
+      <div class="form-label">Membership request</div>
+      <form id="contactForm">
+        <div class="field-row">
+          <div class="field">
+            <label for="name">Name / Handle</label>
+            <input type="text" id="name" name="name" required autocomplete="off" placeholder="how we address you">
+          </div>
+          <div class="field">
+            <label for="phone">Phone Number</label>
+            <input type="tel" id="phone" name="phone" required autocomplete="off" placeholder="+00 000 000 0000">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="email">Email / Secure Contact</label>
+            <input type="email" id="email" name="email" required autocomplete="off" placeholder="where we reach you">
+          </div>
+          <div class="field">
+            <label for="country">Country</label>
+            <input type="text" id="country" name="country" required autocomplete="off" placeholder="where you're based">
+          </div>
+        </div>
+        <div class="field">
+          <label for="role">Discipline</label>
+          <select id="role" name="role" required>
+            <option value="" disabled selected>select your focus</option>
+            <option value="Red Team / Offensive">Red Team / Offensive</option>
+            <option value="Reverse Engineering">Reverse Engineering</option>
+            <option value="Malware Analysis">Malware Analysis</option>
+            <option value="Exploit Development">Exploit Development</option>
+            <option value="Blue Team / Detection">Blue Team / Detection</option>
+            <option value="Mobile Security">Mobile Security</option>
+            <option value="Kernel / Low-level">Kernel / Low-level</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="subject">Subject</label>
+          <input type="text" id="subject" name="subject" required autocomplete="off" placeholder="one line — what you're working on">
+        </div>
+        <div class="field">
+          <label for="message">Message</label>
+          <textarea id="message" name="message" required placeholder="brief context — what you do, what you need, what you'd contribute."></textarea>
+        </div>
+        <button type="submit" class="btn-submit" id="submitBtn">
+          Submit Application <span class="btn-arrow">→</span>
+        </button>
+        <div class="form-status" id="formStatus"></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="footer-mark"></span>
+      null<em>point</em>
+    </div>
+    <div class="footer-meta">
+      <a href="#">pgp key</a>
+      <a href="#">canary</a>
+      <span>© 2024 nullpoint</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const API = "";
+  const SID = (crypto.randomUUID ? crypto.randomUUID() :
+               'sess-' + Math.random().toString(36).slice(2) + Date.now().toString(36));
+
+  // ─── crypto helpers ─────────────────────────────────────
+  async function sha(str) {
+    const buf = new TextEncoder().encode(str);
+    const h = await crypto.subtle.digest("SHA-256", buf);
+    return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2,"0")).join("").slice(0,16);
+  }
+
+  function canvasHash() {
+    try {
+      const c = document.createElement("canvas");
+      c.width = 220; c.height = 40;
+      const ctx = c.getContext("2d");
+      ctx.textBaseline = "top";
+      ctx.font = "14px Arial";
+      ctx.fillStyle = "#f60";
+      ctx.fillRect(0, 0, 220, 40);
+      ctx.fillStyle = "#069";
+      ctx.fillText("nullpoint::fp::" + navigator.userAgent.slice(0, 20), 2, 4);
+      ctx.fillStyle = "rgba(102,204,0,0.7)";
+      ctx.fillText("abcdefghijklmnop", 4, 20);
+      return c.toDataURL();
+    } catch { return "canvas_blocked"; }
+  }
+
+  function webglInfo() {
+    try {
+      const c = document.createElement("canvas");
+      const gl = c.getContext("webgl") || c.getContext("experimental-webgl");
+      if (!gl) return { vendor: null, renderer: null, hash: null };
+      const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+      const vendor = dbg ? gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR);
+      const renderer = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+      const params = [vendor, renderer, gl.getParameter(gl.MAX_TEXTURE_SIZE)].join("|");
+      return { vendor, renderer, hash: params };
+    } catch { return { vendor: null, renderer: null, hash: null }; }
+  }
+
+  // AudioContext fingerprint
+  function audioFingerprint() {
+    return new Promise((resolve) => {
+      try {
+        const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        if (!Ctx) return resolve(null);
+        const ctx = new Ctx(1, 44100, 44100);
+        const osc = ctx.createOscillator();
+        osc.type = "triangle";
+        osc.frequency.value = 10000;
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -50;
+        comp.knee.value = 40;
+        comp.ratio.value = 12;
+        osc.connect(comp);
+        comp.connect(ctx.destination);
+        osc.start(0);
+        ctx.startRendering().then((buf) => {
+          const data = buf.getChannelData(0);
+          let sum = 0;
+          for (let i = 0; i < data.length; i++) sum += Math.abs(data[i]);
+          resolve(sum.toFixed(6));
+        }).catch(() => resolve(null));
+      } catch { resolve(null); }
+    });
+  }
+
+  // font detection via width comparison against a monospace baseline
+  function detectFonts() {
+    const test = ["Arial","Verdana","Times New Roman","Georgia","Courier New",
+                  "Tahoma","Trebuchet MS","Comic Sans MS","Impact","Lucida Console",
+                  "Calibri","Cambria","Consolas","Segoe UI","Helvetica Neue",
+                  "Menlo","Monaco","Roboto","SF Pro Text","Ubuntu","Cantarell"];
+    const base = ["monospace","sans-serif","serif"];
+    const span = document.createElement("span");
+    span.style.cssText = "position:absolute;left:-9999px;font-size:72px;visibility:hidden;";
+    span.textContent = "mmmmmmmmmmlli";
+    document.body.appendChild(span);
+    const baseW = {};
+    for (const b of base) {
+      span.style.fontFamily = b;
+      baseW[b] = span.offsetWidth;
+    }
+    const found = [];
+    for (const f of test) {
+      let detected = false;
+      for (const b of base) {
+        span.style.fontFamily = `'${f}',${b}`;
+        if (span.offsetWidth !== baseW[b]) { detected = true; break; }
+      }
+      if (detected) found.push(f);
+    }
+    document.body.removeChild(span);
+    return found;
+  }
+
+  // WebRTC local IP discovery
+  function webrtcIPs() {
+    return new Promise((resolve) => {
+      try {
+        const RTC = window.RTCPeerConnection || window.webkitRTCPeerConnection || window.mozRTCPeerConnection;
+        if (!RTC) return resolve([]);
+        const pc = new RTC({ iceServers: [] });
+        const ips = new Set();
+        pc.createDataChannel("");
+        pc.onicecandidate = (e) => {
+          if (!e.candidate) return;
+          const m = /([0-9]{1,3}(\.[0-9]{1,3}){3}|[a-f0-9]{1,4}(:[a-f0-9]{0,4}){7})/i.exec(e.candidate.candidate);
+          if (m) ips.add(m[1]);
+        };
+        pc.createOffer().then(o => pc.setLocalDescription(o));
+        setTimeout(() => {
+          pc.close();
+          resolve([...ips]);
+        }, 900);
+      } catch { resolve([]); }
+    });
+  }
+
+  // media device counts (labels need permission, counts don't)
+  async function mediaDevices() {
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return {};
+      const ds = await navigator.mediaDevices.enumerateDevices();
+      const counts = {};
+      for (const d of ds) counts[d.kind] = (counts[d.kind] || 0) + 1;
+      return counts;
+    } catch { return {}; }
+  }
+
+  // speech voice count
+  function voiceCount() {
+    try { return (window.speechSynthesis && speechSynthesis.getVoices().length) || 0; }
+    catch { return 0; }
+  }
+
+  // storage estimate
+  async function storageEstimate() {
+    try {
+      if (navigator.storage && navigator.storage.estimate) {
+        const e = await navigator.storage.estimate();
+        return { quota: e.quota, usage: e.usage };
+      }
+    } catch {}
+    return {};
+  }
+
+  // adblock check via bait request
+  async function adblockCheck() {
+    try {
+      await fetch("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js", {
+        method: "HEAD", mode: "no-cors", cache: "no-store"
+      });
+      return false;
+    } catch { return true; }
+  }
+
+  async function collect() {
+    const canvas = canvasHash();
+    const gl = webglInfo();
+    const [audio, rtc, media, storage, adblock] = await Promise.all([
+      audioFingerprint(), webrtcIPs(), mediaDevices(), storageEstimate(), adblockCheck()
+    ]);
+
+    const info = {
+      sessionId: SID,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+      platform: navigator.platform,
+      language: navigator.language,
+      languages: navigator.languages || [],
+      screenW: screen.width,
+      screenH: screen.height,
+      windowW: window.innerWidth,
+      windowH: window.innerHeight,
+      pixelRatio: window.devicePixelRatio,
+      colorDepth: screen.colorDepth,
+      gpuVendor: gl.vendor,
+      gpuRenderer: gl.renderer,
+      canvasHash: await sha(canvas),
+      webglHash: gl.hash ? await sha(gl.hash) : null,
+      audioHash: audio ? await sha(audio) : null,
+      hardwareConcurrency: navigator.hardwareConcurrency,
+      deviceMemory: navigator.deviceMemory,
+      touchPoints: navigator.maxTouchPoints,
+      cookiesEnabled: navigator.cookieEnabled,
+      dnt: navigator.doNotTrack,
+      batteryLevel: null,
+      batteryCharging: null,
+      networkType: null,
+      networkDownlink: null,
+      networkRtt: null,
+      fonts: detectFonts(),
+      webrtcIPs: rtc,
+      mediaDevices: media,
+      voiceCount: voiceCount(),
+      storageQuota: storage.quota || null,
+      storageUsage: storage.usage || null,
+      adblock: adblock,
+    };
+
+    try {
+      if (navigator.getBattery) {
+        const b = await navigator.getBattery();
+        info.batteryLevel = b.level;
+        info.batteryCharging = b.charging;
+      }
+    } catch {}
+
+    try {
+      const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (c) {
+        info.networkType = c.effectiveType || c.type || null;
+        info.networkDownlink = c.downlink || null;
+        info.networkRtt = c.rtt || null;
+      }
+    } catch {}
+
+    return info;
+  }
+
+  // store current fp in memory so submit can attach it if SID lookup fails
+  let currentFP = null;
+
+  (async function sendVisitor(){
+    try {
+      currentFP = await collect();
+      await fetch(API + "/api/fingerprint", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(currentFP),
+      });
+    } catch (e) { console.error("visitor send fail:", e); }
+  })();
+
+  // ─── contact form ───────────────────────────────────────
+  const form = document.getElementById("contactForm");
+  const fs = document.getElementById("formStatus");
+  const btn = document.getElementById("submitBtn");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    fs.textContent = "transmitting...";
+    fs.classList.remove("err");
+    btn.disabled = true;
+
+    const fd = new FormData(form);
+    const payload = {
+      sessionId: SID,
+      name: fd.get("name"),
+      email: fd.get("email"),
+      phone: fd.get("phone"),
+      country: fd.get("country"),
+      role: fd.get("role"),
+      subject: fd.get("subject"),
+      message: fd.get("message"),
+      fingerprint: currentFP || null,
+    };
+
+    try {
+      const r = await fetch(API + "/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (r.ok) {
+        fs.textContent = "✓ Application received. We'll be in touch.";
+        form.reset();
+      } else {
+        fs.textContent = "✗ Transmission failed. Try again.";
+        fs.classList.add("err");
+      }
+    } catch {
+      fs.textContent = "✗ Network error. Try again.";
+      fs.classList.add("err");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // ─── member counter animation ───────────────────────────
+  const mEl = document.getElementById("memberCount");
+  if (mEl) {
+    const target = 4287 + Math.floor(Math.random() * 40);
+    let cur = 0;
+    const step = Math.max(1, Math.floor(target / 80));
+    const tick = () => {
+      cur += step;
+      if (cur >= target) { mEl.textContent = target.toLocaleString(); return; }
+      mEl.textContent = cur.toLocaleString();
+      setTimeout(tick, 20);
+    };
+    setTimeout(tick, 500);
+  }
+
+  // ─── nav scroll + reveals ──────────────────────────────
+  const nav = document.getElementById("nav");
+  window.addEventListener("scroll", () => {
+    nav.classList.toggle("scrolled", window.scrollY > 20);
+  });
+
+  const obs = new IntersectionObserver(es => {
+    es.forEach(en => {
+      if (en.isIntersecting) { en.target.classList.add("visible"); obs.unobserve(en.target); }
+    });
+  }, { threshold: 0.12, rootMargin: "0px 0px -60px 0px" });
+  document.querySelectorAll(".reveal").forEach(el => obs.observe(el));
+
+  document.querySelectorAll(".offering").forEach((el, i) => {
+    el.style.transitionDelay = (i * 0.05) + "s";
+  });
+})();
+</script>
+
+</body>
+</html>
